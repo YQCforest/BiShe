@@ -1,0 +1,715 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Portfolio | Alex Chen</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link
+        href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Playfair+Display:ital,wght@0,400;0,600;1,400&display=swap"
+        rel="stylesheet">
+    <style>
+        :root {
+            --glass-bg: rgba(255, 255, 255, 0.08);
+            --glass-border: rgba(255, 255, 255, 0.18);
+            --glass-highlight: rgba(255, 255, 255, 0.4);
+            --depth-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.5);
+            --skeuo-light: rgba(255, 255, 255, 0.5);
+            --skeuo-dark: rgba(0, 0, 0, 0.4);
+        }
+
+        body {
+            font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+            background: #0f0f12;
+            overflow-x: hidden;
+        }
+
+        /* 动态渐变背景 */
+        .ambient-bg {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            z-index: -2;
+            background:
+                radial-gradient(circle at 20% 30%, rgba(120, 119, 198, 0.3) 0%, transparent 50%),
+                radial-gradient(circle at 80% 70%, rgba(59, 130, 246, 0.2) 0%, transparent 50%),
+                radial-gradient(circle at 50% 50%, rgba(236, 72, 153, 0.15) 0%, transparent 60%),
+                linear-gradient(180deg, #0f0f12 0%, #1a1a20 100%);
+            filter: blur(80px);
+        }
+
+        /* 噪点纹理叠加 - 拟物细节 */
+        .noise-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            z-index: -1;
+            opacity: 0.03;
+            background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noiseFilter'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noiseFilter)'/%3E%3C/svg%3E");
+            pointer-events: none;
+        }
+
+        /* 液态玻璃效果 - iOS 26风格 */
+        .liquid-glass {
+            background: linear-gradient(135deg,
+                    rgba(255, 255, 255, 0.12) 0%,
+                    rgba(255, 255, 255, 0.05) 100%);
+            backdrop-filter: blur(20px) saturate(180%);
+            -webkit-backdrop-filter: blur(20px) saturate(180%);
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            box-shadow:
+                0 8px 32px 0 rgba(0, 0, 0, 0.37),
+                inset 0 1px 0 rgba(255, 255, 255, 0.4),
+                inset 0 -1px 0 rgba(0, 0, 0, 0.2);
+            position: relative;
+            overflow: hidden;
+        }
+
+        .liquid-glass::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: -100%;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(90deg,
+                    transparent,
+                    rgba(255, 255, 255, 0.1),
+                    transparent);
+            transition: left 0.7s;
+        }
+
+        .liquid-glass:hover::before {
+            left: 100%;
+        }
+
+        /* 拟物按钮 - 皮革质感 */
+        .skeuo-button {
+            background: linear-gradient(180deg,
+                    rgba(255, 255, 255, 0.2) 0%,
+                    rgba(255, 255, 255, 0.05) 100%);
+            box-shadow:
+                0 4px 6px -1px rgba(0, 0, 0, 0.3),
+                0 2px 4px -1px rgba(0, 0, 0, 0.2),
+                inset 0 1px 0 rgba(255, 255, 255, 0.3),
+                inset 0 -2px 0 rgba(0, 0, 0, 0.2);
+            border: 1px solid rgba(255, 255, 255, 0.15);
+            transition: all 0.2s cubic-bezier(0.4, 0, 0.2, 1);
+            position: relative;
+        }
+
+        .skeuo-button:active {
+            box-shadow:
+                inset 0 2px 4px rgba(0, 0, 0, 0.4),
+                0 1px 2px rgba(0, 0, 0, 0.2);
+            transform: translateY(1px);
+        }
+
+        .skeuo-button::after {
+            content: '';
+            position: absolute;
+            top: 1px;
+            left: 10%;
+            width: 80%;
+            height: 40%;
+            background: linear-gradient(180deg,
+                    rgba(255, 255, 255, 0.3) 0%,
+                    transparent 100%);
+            border-radius: 50%;
+            filter: blur(2px);
+        }
+
+        /* 拟物相框 */
+        .photo-frame {
+            background: linear-gradient(145deg, #2a2a35, #1e1e24);
+            box-shadow:
+                20px 20px 60px #0d0d10,
+                -20px -20px 60px #2a2a30,
+                inset 2px 2px 5px rgba(255, 255, 255, 0.1),
+                inset -2px -2px 5px rgba(0, 0, 0, 0.5);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            padding: 12px;
+            border-radius: 24px;
+        }
+
+        /* 层叠卡片深度效果 */
+        .depth-card {
+            transform-style: preserve-3d;
+            transform: perspective(1000px) rotateY(-5deg) rotateX(5deg);
+            transition: transform 0.5s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+
+        .depth-card:hover {
+            transform: perspective(1000px) rotateY(0deg) rotateX(0deg) translateZ(20px);
+        }
+
+        /* 拟物滑块 - 金属质感 */
+        .metal-slider {
+            -webkit-appearance: none;
+            appearance: none;
+            width: 100%;
+            height: 8px;
+            background: linear-gradient(180deg,
+                    rgba(0, 0, 0, 0.4) 0%,
+                    rgba(255, 255, 255, 0.1) 100%);
+            border-radius: 4px;
+            box-shadow: inset 0 1px 3px rgba(0, 0, 0, 0.5);
+            outline: none;
+        }
+
+        .metal-slider::-webkit-slider-thumb {
+            -webkit-appearance: none;
+            appearance: none;
+            width: 24px;
+            height: 24px;
+            background: linear-gradient(145deg,
+                    rgba(255, 255, 255, 0.9),
+                    rgba(200, 200, 200, 0.8));
+            border-radius: 50%;
+            box-shadow:
+                0 3px 10px rgba(0, 0, 0, 0.4),
+                inset 0 -2px 5px rgba(0, 0, 0, 0.1),
+                inset 0 2px 5px rgba(255, 255, 255, 1);
+            border: 1px solid rgba(0, 0, 0, 0.1);
+            cursor: pointer;
+            transition: transform 0.1s;
+        }
+
+        .metal-slider::-webkit-slider-thumb:hover {
+            transform: scale(1.1);
+        }
+
+        .metal-slider::-webkit-slider-thumb:active {
+            transform: scale(0.95);
+            box-shadow:
+                0 1px 5px rgba(0, 0, 0, 0.4),
+                inset 0 2px 5px rgba(0, 0, 0, 0.2);
+        }
+
+        /* 文本渐变 */
+        .text-gradient {
+            background: linear-gradient(135deg,
+                    rgba(255, 255, 255, 0.95) 0%,
+                    rgba(255, 255, 255, 0.6) 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+
+        /* 发光效果 */
+        .glow {
+            box-shadow: 0 0 40px rgba(59, 130, 246, 0.15);
+        }
+
+        /* 滚动条美化 */
+        ::-webkit-scrollbar {
+            width: 10px;
+        }
+
+        ::-webkit-scrollbar-track {
+            background: rgba(0, 0, 0, 0.2);
+        }
+
+        ::-webkit-scrollbar-thumb {
+            background: rgba(255, 255, 255, 0.15);
+            border-radius: 5px;
+            border: 2px solid transparent;
+            background-clip: padding-box;
+        }
+
+        ::-webkit-scrollbar-thumb:hover {
+            background: rgba(255, 255, 255, 0.25);
+        }
+
+        /* 浮动动画 */
+        @keyframes float {
+
+            0%,
+            100% {
+                transform: translateY(0px);
+            }
+
+            50% {
+                transform: translateY(-10px);
+            }
+        }
+
+        .animate-float {
+            animation: float 6s ease-in-out infinite;
+        }
+
+        /* 微光扫过动画 */
+        @keyframes shimmer {
+            0% {
+                background-position: -200% 0;
+            }
+
+            100% {
+                background-position: 200% 0;
+            }
+        }
+
+        .shimmer {
+            background: linear-gradient(90deg,
+                    transparent,
+                    rgba(255, 255, 255, 0.1),
+                    transparent);
+            background-size: 200% 100%;
+            animation: shimmer 3s infinite;
+        }
+    </style>
+    <base target="_blank">
+</head>
+
+<body class="text-gray-200 antialiased selection:bg-blue-500/30">
+
+    <!-- 环境背景 -->
+    <div class="ambient-bg"></div>
+    <div class="noise-overlay"></div>
+
+    <!-- 导航栏 - 玻璃拟态 -->
+    <nav class="fixed top-0 w-full z-50 liquid-glass border-b border-white/10">
+        <div class="max-w-6xl mx-auto px-6 py-4 flex justify-between items-center">
+            <div class="flex items-center space-x-3">
+                <div
+                    class="w-10 h-10 rounded-xl bg-gradient-to-br from-blue-500 to-purple-600 flex items-center justify-center text-white font-bold text-lg shadow-lg">
+                    A
+                </div>
+                <span class="font-semibold text-lg tracking-tight text-white/90">Alex Chen</span>
+            </div>
+
+            <div class="hidden md:flex items-center space-x-2">
+                <button class="skeuo-button px-6 py-2 rounded-full text-sm font-medium text-white/90 hover:text-white">
+                    作品
+                </button>
+                <button class="skeuo-button px-6 py-2 rounded-full text-sm font-medium text-white/90 hover:text-white">
+                    关于
+                </button>
+                <button class="skeuo-button px-6 py-2 rounded-full text-sm font-medium text-white/90 hover:text-white">
+                    联系
+                </button>
+            </div>
+
+            <!-- 拟物开关 -->
+            <div class="flex items-center space-x-3">
+                <span class="text-xs text-white/50 uppercase tracking-wider">Mode</span>
+                <button id="themeToggle"
+                    class="w-14 h-8 rounded-full bg-black/30 relative border border-white/10 shadow-inner transition-colors duration-300">
+                    <div
+                        class="absolute top-1 left-1 w-6 h-6 rounded-full bg-gradient-to-b from-white to-gray-300 shadow-lg transform transition-transform duration-300 border border-white/50">
+                    </div>
+                </button>
+            </div>
+        </div>
+    </nav>
+
+    <!-- 主要内容 -->
+    <main class="pt-32 pb-20 px-6 max-w-6xl mx-auto space-y-24">
+
+        <!-- Hero 区域 -->
+        <section class="grid lg:grid-cols-2 gap-12 items-center min-h-[70vh]">
+            <!-- 左侧：文字内容 -->
+            <div class="space-y-8 z-10">
+                <div class="inline-flex items-center space-x-2 liquid-glass px-4 py-2 rounded-full">
+                    <span class="w-2 h-2 bg-green-400 rounded-full animate-pulse"></span>
+                    <span class="text-xs font-medium text-white/80 uppercase tracking-widest">Available for work</span>
+                </div>
+
+                <h1
+                    class="font-['Playfair_Display'] text-6xl md:text-7xl lg:text-8xl leading-[0.9] text-gradient font-semibold">
+                    Digital<br>
+                    <span class="italic font-normal text-white/70">Craftsman</span>
+                </h1>
+
+                <p class="text-lg text-white/60 leading-relaxed max-w-md font-light">
+                    融合拟物美学与现代交互，创造有温度、有触感的数字体验。专注于 iOS 设计与前端开发。
+                </p>
+
+                <div class="flex items-center space-x-4">
+                    <button
+                        class="skeuo-button px-8 py-4 rounded-2xl text-white font-medium flex items-center space-x-2 group">
+                        <span>查看作品</span>
+                        <svg class="w-4 h-4 transform group-hover:translate-x-1 transition-transform" fill="none"
+                            stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                                d="M17 8l4 4m0 0l-4 4m4-4H3" />
+                        </svg>
+                    </button>
+                    <button
+                        class="liquid-glass px-8 py-4 rounded-2xl text-white/80 font-medium hover:text-white transition-colors">
+                        下载简历
+                    </button>
+                </div>
+
+                <!-- 拟物滑动指示器 -->
+                <div class="pt-8 space-y-3">
+                    <div class="flex justify-between text-xs text-white/40 uppercase tracking-wider">
+                        <span>Creative</span>
+                        <span>Technical</span>
+                    </div>
+                    <div class="metal-slider-container">
+                        <input type="range" min="0" max="100" value="75" class="metal-slider" disabled>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 右侧：3D 头像卡片 -->
+            <div class="relative perspective-1000">
+                <div class="photo-frame animate-float transform hover:scale-[1.02] transition-transform duration-500">
+                    <div
+                        class="relative overflow-hidden rounded-2xl aspect-[4/5] bg-gradient-to-br from-gray-800 to-black">
+                        <!-- 占位头像 -->
+                        <img src="https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?w=800&auto=format&fit=crop&q=60&ixlib=rb-4.0.3"
+                            alt="Profile"
+                            class="w-full h-full object-cover opacity-90 hover:opacity-100 transition-opacity duration-500">
+
+                        <!-- 玻璃覆层 -->
+                        <div class="absolute inset-0 bg-gradient-to-t from-black/60 via-transparent to-transparent">
+                        </div>
+
+                        <!-- 拟物光泽 -->
+                        <div
+                            class="absolute top-0 left-0 w-full h-1/3 bg-gradient-to-b from-white/10 to-transparent pointer-events-none">
+                        </div>
+                    </div>
+                </div>
+
+                <!-- 浮动玻璃卡片 -->
+                <div
+                    class="absolute -bottom-6 -left-6 liquid-glass p-4 rounded-2xl max-w-[200px] transform hover:translate-y-[-5px] transition-transform duration-300">
+                    <div class="flex items-center space-x-3">
+                        <div
+                            class="w-10 h-10 rounded-full bg-gradient-to-br from-orange-400 to-red-500 flex items-center justify-center text-white font-bold text-sm shadow-lg">
+                            5+
+                        </div>
+                        <div>
+                            <div class="text-xs text-white/50">Experience</div>
+                            <div class="text-sm font-semibold text-white">Years</div>
+                        </div>
+                    </div>
+                </div>
+
+                <div
+                    class="absolute -top-6 -right-6 liquid-glass p-4 rounded-2xl transform hover:translate-y-[5px] transition-transform duration-300">
+                    <div class="text-3xl font-bold text-gradient">42</div>
+                    <div class="text-xs text-white/50 uppercase tracking-wider">Projects</div>
+                </div>
+            </div>
+        </section>
+
+        <!-- 技能标签 - 拟物胶囊 -->
+        <section class="space-y-8">
+            <h2 class="text-2xl font-semibold text-white/90 text-center mb-12">Tech Stack</h2>
+            <div class="flex flex-wrap justify-center gap-4">
+                <div class="skeuo-button px-6 py-3 rounded-full text-sm font-medium text-white/80 cursor-default">
+                    <span class="mr-2">⚡</span>SwiftUI
+                </div>
+                <div class="skeuo-button px-6 py-3 rounded-full text-sm font-medium text-white/80 cursor-default">
+                    <span class="mr-2">🎨</span>Figma
+                </div>
+                <div class="skeuo-button px-6 py-3 rounded-full text-sm font-medium text-white/80 cursor-default">
+                    <span class="mr-2">⚛️</span>React
+                </div>
+                <div class="skeuo-button px-6 py-3 rounded-full text-sm font-medium text-white/80 cursor-default">
+                    <span class="mr-2">📱</span>iOS
+                </div>
+                <div class="skeuo-button px-6 py-3 rounded-full text-sm font-medium text-white/80 cursor-default">
+                    <span class="mr-2">🎮</span>Unity
+                </div>
+            </div>
+        </section>
+
+        <!-- 作品展示 - 深度层叠卡片 -->
+        <section class="space-y-12">
+            <div class="flex justify-between items-end">
+                <div>
+                    <h2 class="text-4xl font-['Playfair_Display'] text-gradient mb-2">Selected Works</h2>
+                    <p class="text-white/50">Recent projects with depth and detail</p>
+                </div>
+                <button class="skeuo-button px-6 py-3 rounded-full text-sm text-white/80">
+                    View All
+                </button>
+            </div>
+
+            <div class="grid md:grid-cols-2 lg:grid-cols-3 gap-8">
+                <!-- 项目卡片 1 -->
+                <article class="group relative">
+                    <div class="depth-card liquid-glass rounded-3xl overflow-hidden border border-white/10">
+                        <div class="aspect-[4/3] relative overflow-hidden">
+                            <img src="https://images.unsplash.com/photo-1618005182384-a83a8bd57fbe?w=800&auto=format&fit=crop&q=60"
+                                alt="Project 1"
+                                class="w-full h-full object-cover transform group-hover:scale-110 transition-transform duration-700">
+                            <div class="absolute inset-0 bg-gradient-to-t from-black/80 to-transparent opacity-60">
+                            </div>
+
+                            <!-- 拟物标签 -->
+                            <div
+                                class="absolute top-4 left-4 skeuo-button px-3 py-1 rounded-full text-xs text-white/90">
+                                iOS App
+                            </div>
+                        </div>
+                        <div class="p-6 space-y-3">
+                            <h3 class="text-xl font-semibold text-white">Liquid Notes</h3>
+                            <p class="text-sm text-white/50 line-clamp-2">A fluid note-taking experience with
+                                glassmorphism aesthetics and haptic feedback.</p>
+
+                            <div class="flex items-center justify-between pt-4 border-t border-white/5">
+                                <div class="flex space-x-2">
+                                    <div
+                                        class="w-2 h-2 rounded-full bg-blue-400 shadow-[0_0_10px_rgba(96,165,250,0.5)]">
+                                    </div>
+                                    <div
+                                        class="w-2 h-2 rounded-full bg-purple-400 shadow-[0_0_10px_rgba(192,132,252,0.5)]">
+                                    </div>
+                                </div>
+                                <span class="text-xs text-white/40">2024</span>
+                            </div>
+                        </div>
+                    </div>
+                </article>
+
+                <!-- 项目卡片 2 -->
+                <article class="group relative">
+                    <div class="depth-card liquid-glass rounded-3xl overflow-hidden border border-white/10">
+                        <div class="aspect-[4/3] relative overflow-hidden">
+                            <img src="https://images.unsplash.com/photo-1633356122544-f134324a6cee?w=800&auto=format&fit=crop&q=60"
+                                alt="Project 2"
+                                class="w-full h-full object-cover transform group-hover:scale-110 transition-transform duration-700">
+                            <div class="absolute inset-0 bg-gradient-to-t from-black/80 to-transparent opacity-60">
+                            </div>
+
+                            <div
+                                class="absolute top-4 left-4 skeuo-button px-3 py-1 rounded-full text-xs text-white/90">
+                                Web Design
+                            </div>
+                        </div>
+                        <div class="p-6 space-y-3">
+                            <h3 class="text-xl font-semibold text-white">Nebula Dashboard</h3>
+                            <p class="text-sm text-white/50 line-clamp-2">Analytics platform with skeuomorphic controls
+                                and real-time data visualization.</p>
+
+                            <div class="flex items-center justify-between pt-4 border-t border-white/5">
+                                <div class="flex space-x-2">
+                                    <div
+                                        class="w-2 h-2 rounded-full bg-green-400 shadow-[0_0_10px_rgba(74,222,128,0.5)]">
+                                    </div>
+                                    <div
+                                        class="w-2 h-2 rounded-full bg-yellow-400 shadow-[0_0_10px_rgba(250,204,21,0.5)]">
+                                    </div>
+                                </div>
+                                <span class="text-xs text-white/40">2024</span>
+                            </div>
+                        </div>
+                    </div>
+                </article>
+
+                <!-- 项目卡片 3 -->
+                <article class="group relative">
+                    <div class="depth-card liquid-glass rounded-3xl overflow-hidden border border-white/10">
+                        <div class="aspect-[4/3] relative overflow-hidden">
+                            <img src="https://images.unsplash.com/photo-1558655146-d09347e92766?w=800&auto=format&fit=crop&q=60"
+                                alt="Project 3"
+                                class="w-full h-full object-cover transform group-hover:scale-110 transition-transform duration-700">
+                            <div class="absolute inset-0 bg-gradient-to-t from-black/80 to-transparent opacity-60">
+                            </div>
+
+                            <div
+                                class="absolute top-4 left-4 skeuo-button px-3 py-1 rounded-full text-xs text-white/90">
+                                Branding
+                            </div>
+                        </div>
+                        <div class="p-6 space-y-3">
+                            <h3 class="text-xl font-semibold text-white">Aether Brand</h3>
+                            <p class="text-sm text-white/50 line-clamp-2">Visual identity system combining vintage
+                                textures with modern typography.</p>
+
+                            <div class="flex items-center justify-between pt-4 border-t border-white/5">
+                                <div class="flex space-x-2">
+                                    <div
+                                        class="w-2 h-2 rounded-full bg-pink-400 shadow-[0_0_10px_rgba(244,114,182,0.5)]">
+                                    </div>
+                                    <div
+                                        class="w-2 h-2 rounded-full bg-orange-400 shadow-[0_0_10px_rgba(251,146,60,0.5)]">
+                                    </div>
+                                </div>
+                                <span class="text-xs text-white/40">2023</span>
+                            </div>
+                        </div>
+                    </div>
+                </article>
+            </div>
+        </section>
+
+        <!-- 联系区域 - 拟物表单 -->
+        <section class="max-w-2xl mx-auto">
+            <div class="liquid-glass rounded-[2rem] p-8 md:p-12 border border-white/10 relative overflow-hidden">
+                <!-- 背景装饰 -->
+                <div
+                    class="absolute top-0 right-0 w-64 h-64 bg-gradient-to-br from-blue-500/20 to-purple-500/20 blur-3xl rounded-full -mr-32 -mt-32 pointer-events-none">
+                </div>
+
+                <div class="relative z-10 space-y-8">
+                    <div class="text-center space-y-2">
+                        <h2 class="text-3xl font-['Playfair_Display'] text-gradient">Let's Connect</h2>
+                        <p class="text-white/50">Have a project in mind? Let's create something together.</p>
+                    </div>
+
+                    <form class="space-y-6">
+                        <div class="space-y-2">
+                            <label class="text-xs uppercase tracking-wider text-white/40 ml-1">Name</label>
+                            <input type="text"
+                                class="w-full bg-black/20 border border-white/10 rounded-xl px-4 py-3 text-white placeholder-white/30 focus:outline-none focus:border-white/30 focus:bg-black/30 transition-all"
+                                placeholder="John Doe">
+                        </div>
+
+                        <div class="space-y-2">
+                            <label class="text-xs uppercase tracking-wider text-white/40 ml-1">Email</label>
+                            <input type="email"
+                                class="w-full bg-black/20 border border-white/10 rounded-xl px-4 py-3 text-white placeholder-white/30 focus:outline-none focus:border-white/30 focus:bg-black/30 transition-all"
+                                placeholder="john@example.com">
+                        </div>
+
+                        <div class="space-y-2">
+                            <label class="text-xs uppercase tracking-wider text-white/40 ml-1">Message</label>
+                            <textarea rows="4"
+                                class="w-full bg-black/20 border border-white/10 rounded-xl px-4 py-3 text-white placeholder-white/30 focus:outline-none focus:border-white/30 focus:bg-black/30 transition-all resize-none"
+                                placeholder="Tell me about your project..."></textarea>
+                        </div>
+
+                        <button type="submit"
+                            class="w-full skeuo-button py-4 rounded-xl text-white font-medium text-lg flex items-center justify-center space-x-2 group">
+                            <span>Send Message</span>
+                            <svg class="w-5 h-5 transform group-hover:translate-x-1 group-hover:-translate-y-1 transition-transform"
+                                fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                                    d="M12 19l9 2-9-18-9 18 9-2zm0 0v-8" />
+                            </svg>
+                        </button>
+                    </form>
+
+                    <!-- 社交链接 -->
+                    <div class="flex justify-center space-x-4 pt-6 border-t border-white/5">
+                        <a href="#"
+                            class="skeuo-button w-12 h-12 rounded-full flex items-center justify-center text-white/70 hover:text-white">
+                            <svg class="w-5 h-5" fill="currentColor" viewBox="0 0 24 24">
+                                <path
+                                    d="M12 0c-6.626 0-12 5.373-12 12 0 5.302 3.438 9.8 8.207 11.387.599.111.793-.261.793-.577v-2.234c-3.338.726-4.033-1.416-4.033-1.416-.546-1.387-1.333-1.756-1.333-1.756-1.089-.745.083-.729.083-.729 1.205.084 1.839 1.237 1.839 1.237 1.07 1.834 2.807 1.304 3.492.997.107-.775.418-1.305.762-1.604-2.665-.305-5.467-1.334-5.467-5.931 0-1.311.469-2.381 1.236-3.221-.124-.303-.535-1.524.117-3.176 0 0 1.008-.322 3.301 1.23.957-.266 1.983-.399 3.003-.404 1.02.005 2.047.138 3.006.404 2.291-1.552 3.297-1.23 3.297-1.23.653 1.653.242 2.874.118 3.176.77.84 1.235 1.911 1.235 3.221 0 4.609-2.807 5.624-5.479 5.921.43.372.823 1.102.823 2.222v3.293c0 .319.192.694.801.576 4.765-1.589 8.199-6.086 8.199-11.386 0-6.627-5.373-12-12-12z" />
+                            </svg>
+                        </a>
+                        <a href="#"
+                            class="skeuo-button w-12 h-12 rounded-full flex items-center justify-center text-white/70 hover:text-white">
+                            <svg class="w-5 h-5" fill="currentColor" viewBox="0 0 24 24">
+                                <path
+                                    d="M19 0h-14c-2.761 0-5 2.239-5 5v14c0 2.761 2.239 5 5 5h14c2.762 0 5-2.239 5-5v-14c0-2.761-2.238-5-5-5zm-11 19h-3v-11h3v11zm-1.5-12.268c-.966 0-1.75-.79-1.75-1.764s.784-1.764 1.75-1.764 1.75.79 1.75 1.764-.783 1.764-1.75 1.764zm13.5 12.268h-3v-5.604c0-3.368-4-3.113-4 0v5.604h-3v-11h3v1.765c1.396-2.586 7-2.777 7 2.476v6.759z" />
+                            </svg>
+                        </a>
+                        <a href="#"
+                            class="skeuo-button w-12 h-12 rounded-full flex items-center justify-center text-white/70 hover:text-white">
+                            <svg class="w-5 h-5" fill="currentColor" viewBox="0 0 24 24">
+                                <path
+                                    d="M23.953 4.57a10 10 0 01-2.825.775 4.958 4.958 0 002.163-2.723c-.951.555-2.005.959-3.127 1.184a4.92 4.92 0 00-8.384 4.482C7.69 8.095 4.067 6.13 1.64 3.162a4.822 4.822 0 00-.666 2.475c0 1.71.87 3.213 2.188 4.096a4.904 4.904 0 01-2.228-.616v.06a4.923 4.923 0 003.946 4.827 4.996 4.996 0 01-2.212.085 4.936 4.936 0 004.604 3.417 9.867 9.867 0 01-6.102 2.105c-.39 0-.779-.023-1.17-.067a13.995 13.995 0 007.557 2.209c9.053 0 13.998-7.496 13.998-13.985 0-.21 0-.42-.015-.63A9.935 9.935 0 0024 4.59z" />
+                            </svg>
+                        </a>
+                    </div>
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <!-- 页脚 -->
+    <footer class="border-t border-white/5 py-8 text-center text-white/30 text-sm">
+        <p>© 2024 Alex Chen. Crafted with attention to detail.</p>
+    </footer>
+
+    <script>
+        // 3D 倾斜效果
+        document.querySelectorAll('.depth-card').forEach(card => {
+            card.addEventListener('mousemove', (e) => {
+                const rect = card.getBoundingClientRect();
+                const x = e.clientX - rect.left;
+                const y = e.clientY - rect.top;
+
+                const centerX = rect.width / 2;
+                const centerY = rect.height / 2;
+
+                const rotateX = (y - centerY) / 20;
+                const rotateY = (centerX - x) / 20;
+
+                card.style.transform = `perspective(1000px) rotateX(${rotateX}deg) rotateY(${rotateY}deg) translateZ(20px)`;
+            });
+
+            card.addEventListener('mouseleave', () => {
+                card.style.transform = 'perspective(1000px) rotateX(0) rotateY(0) translateZ(0)';
+            });
+        });
+
+        // 主题切换（拟物开关动画）
+        const themeToggle = document.getElementById('themeToggle');
+        let isDark = true;
+
+        themeToggle.addEventListener('click', () => {
+            isDark = !isDark;
+            const knob = themeToggle.querySelector('div');
+            const body = document.body;
+
+            if (!isDark) {
+                knob.style.transform = 'translateX(24px)';
+                body.style.background = '#f0f0f5';
+                document.documentElement.style.setProperty('--glass-bg', 'rgba(255, 255, 255, 0.6)');
+                document.querySelectorAll('.liquid-glass').forEach(el => {
+                    el.style.background = 'rgba(255, 255, 255, 0.7)';
+                    el.style.borderColor = 'rgba(0, 0, 0, 0.1)';
+                });
+            } else {
+                knob.style.transform = 'translateX(0)';
+                body.style.background = '#0f0f12';
+                document.documentElement.style.setProperty('--glass-bg', 'rgba(255, 255, 255, 0.08)');
+                document.querySelectorAll('.liquid-glass').forEach(el => {
+                    el.style.background = 'linear-gradient(135deg, rgba(255, 255, 255, 0.12) 0%, rgba(255, 255, 255, 0.05) 100%)';
+                    el.style.borderColor = 'rgba(255, 255, 255, 0.2)';
+                });
+            }
+        });
+
+        // 平滑滚动
+        document.querySelectorAll('a[href^="#"]').forEach(anchor => {
+            anchor.addEventListener('click', function (e) {
+                e.preventDefault();
+                const target = document.querySelector(this.getAttribute('href'));
+                if (target) {
+                    target.scrollIntoView({ behavior: 'smooth', block: 'start' });
+                }
+            });
+        });
+
+        // 悬停光效跟随
+        document.querySelectorAll('.liquid-glass').forEach(glass => {
+            glass.addEventListener('mousemove', (e) => {
+                const rect = glass.getBoundingClientRect();
+                const x = ((e.clientX - rect.left) / rect.width) * 100;
+                const y = ((e.clientY - rect.top) / rect.height) * 100;
+
+                glass.style.background = `
+                    radial-gradient(circle at ${x}% ${y}%, 
+                    rgba(255, 255, 255, 0.15) 0%, 
+                    rgba(255, 255, 255, 0.05) 50%, 
+                    transparent 100%),
+                    linear-gradient(135deg, 
+                    rgba(255, 255, 255, 0.12) 0%, 
+                    rgba(255, 255, 255, 0.05) 100%)
+                `;
+            });
+
+            glass.addEventListener('mouseleave', () => {
+                glass.style.background = 'linear-gradient(135deg, rgba(255, 255, 255, 0.12) 0%, rgba(255, 255, 255, 0.05) 100%)';
+            });
+        });
+    </script>
+</body>
+
+</html>

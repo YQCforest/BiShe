@@ -1,0 +1,39 @@
+/* Neomorphic Card System */
+.neomorph-card {
+  background: linear-gradient(
+    145deg,
+    rgba(255, 255, 255, 0.4) 0%,
+    rgba(255, 255, 255, 0.28) 100%
+  );
+  backdrop-filter: blur(30px) saturate(180%);
+  -webkit-backdrop-filter: blur(30px) saturate(180%);
+  
+  /* Neomorphic dual shadow - soft and subtle */
+  box-shadow: 
+    /* Dark shadow (bottom-right) for depth */
+    10px 10px 20px rgba(174, 174, 192, 0.18),
+    /* Light highlight (top-left) for emboss */
+    -10px -10px 20px rgba(255, 255, 255, 0.8),
+    /* Inner subtle glow */
+    inset 0 1px 1px rgba(255, 255, 255, 0.6),
+    inset 0 -1px 1px rgba(0, 0, 0, 0.02);
+  
+  border: 1px solid rgba(255, 255, 255, 0.5);
+  transition: all 0.5s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+/* Hover state - slightly raised */
+.neomorph-card:hover {
+  box-shadow: 
+    14px 14px 28px rgba(174, 174, 192, 0.22),
+    -14px -14px 28px rgba(255, 255, 255, 0.9),
+    inset 0 1px 2px rgba(255, 255, 255, 0.7);
+}
+
+/* Active/Pressed state - inverted shadows */
+.neomorph-card.active-press:active {
+  box-shadow: 
+    inset 6px 6px 12px rgba(174, 174, 192, 0.25),
+    inset -6px -6px 12px rgba(255, 255, 255, 0.6);
+  transform: scale(0.98);
+}
